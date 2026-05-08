@@ -6,3 +6,59 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id           Int     @id @default(autoincrement())
+  email        String  @unique
+  userName     String  @unique
+  password     String
+  role         Role    @default(USER)
+  refreshToken String?
+  isDeleted    Boolean @default(false)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  profile   Profile?
+  messages  Message[]
+
+  @@index([email])
+  @@index([userName])
+  @@map("users")
+}
+
+model Profile {
+  id      Int     @id @default(autoincrement())
+  country String?
+  about   String?
+  userId  Int     @unique
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Conversation {
+  id      Int     @id @default(autoincrement())
+  title   String
+  isGroup Boolean @default(false)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  messages  Message[]
+}
+
+model Message {
+  id             Int          @id @default(autoincrement())
+  content        String
+  userId         Int
+  senderId       User         @relation(fields: [userId], references: [id])
+  conversationId Int
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("messages")
+}
