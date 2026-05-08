@@ -1,6 +1,5 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
@@ -21,10 +20,11 @@ model User {
   refreshToken String?
   isDeleted    Boolean @default(false)
 
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  profile   Profile?
-  messages  Message[]
+  createdAt                DateTime                  @default(now())
+  updatedAt                DateTime                  @updatedAt
+  profile                  Profile?
+  messages                 Message[]
+  conversationParticipants ConversationParticipant[]
 
   @@index([email])
   @@index([userName])
@@ -37,6 +37,8 @@ model Profile {
   about   String?
   userId  Int     @unique
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
 }
 
 model Conversation {
@@ -44,16 +46,17 @@ model Conversation {
   title   String
   isGroup Boolean @default(false)
 
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  messages  Message[]
+  createdAt                DateTime                  @default(now())
+  updatedAt                DateTime                  @updatedAt
+  messages                 Message[]
+  conversationParticipants ConversationParticipant[]
 }
 
 model Message {
   id             Int          @id @default(autoincrement())
   content        String
   userId         Int
-  senderId       User         @relation(fields: [userId], references: [id])
+  sender         User         @relation(fields: [userId], references: [id])
   conversationId Int
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
@@ -61,4 +64,21 @@ model Message {
   updatedAt DateTime @updatedAt
 
   @@map("messages")
+}
+
+model ConversationParticipant {
+  id     Int  @id @default(autoincrement())
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  joinedAt DateTime @default(now())
+
+  conversationId Int
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, conversationId])
+  @@map("conversation_participants")
 }
