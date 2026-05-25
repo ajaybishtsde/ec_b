@@ -10,6 +10,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     private prismaService: PrismaService,
     private configService: ConfigService,
   ) {
+    console.log('JWT SECRET:', configService.get<string>('JWT_SECRET'));
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,

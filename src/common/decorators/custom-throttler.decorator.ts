@@ -1,0 +1,28 @@
+import { Throttle } from '@nestjs/throttler';
+
+export const StrictThrottler = () => {
+  Throttle({
+    default: {
+      ttl: 1000,
+      limit: 3,
+    },
+  });
+};
+
+export const ModeateThrottler = () => {
+  Throttle({
+    default: {
+      ttl: 1000,
+      limit: 3,
+    },
+  });
+};
+
+export const RelaxedThrottler = () => {
+  Throttle({
+    default: {
+      ttl: 1000,
+      limit: 20,
+    },
+  });
+};

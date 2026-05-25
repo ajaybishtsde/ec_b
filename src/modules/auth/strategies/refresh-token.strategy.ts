@@ -15,7 +15,17 @@ export class RefreshTokenStrategy extends PassportStrategy(
     private prismaService: PrismaService,
   ) {
     super({
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      jwtFromRequest: (req: Request) => {
+        console.log(
+          '>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>',
+          req?.cookies?.refresh_token,
+        );
+        console.log(
+          'VERIFY SECRET:',
+          configService.get('JWT_REFRESH_SECRET_KEY'),
+        );
+        return req.cookies?.refresh_token;
+      },
       ignoreExpiration: false,
       secretOrKey: configService.get<string>('JWT_REFRESH_SECRET_KEY')!,
       passReqToCallback: true,
@@ -25,14 +35,12 @@ export class RefreshTokenStrategy extends PassportStrategy(
   async validate(req: Request, payload: { sub: number; email: string }) {
     console.log('refresh token strategy called');
     console.group(payload);
-    const authHeader = req.headers.authorization;
-    if (!authHeader) {
-      throw new UnauthorizedException('Refresh token not provided');
-    }
-    const refreshToken = authHeader.replace('Bearer', '').trim();
+    const refreshToken = req.cookies?.refresh_token;
+
     if (!refreshToken) {
-      throw new UnauthorizedException('Refresh token is empty');
+      throw new UnauthorizedException('Refresh token not found');
     }
+
     const user = await this.prismaService.user.findUnique({
       where: {
         id: payload.sub,
