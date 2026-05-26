@@ -35,6 +35,7 @@ model Profile {
   id      Int     @id @default(autoincrement())
   country String?
   about   String?
+  avatar  String?
   userId  Int     @unique
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
