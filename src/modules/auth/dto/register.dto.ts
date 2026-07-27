@@ -8,7 +8,7 @@ import {
 export class RegisterDto {
   @IsEmail({}, { message: 'Please provide a valid email' })
   @IsNotEmpty({ message: 'Email is required' })
-  email: string;
+  email!: string;
 
   @IsString()
   @IsNotEmpty({ message: 'Password is required' })
@@ -17,9 +17,9 @@ export class RegisterDto {
     message:
       'Password must include uppercase, lowercase, number and special character',
   })
-  password: string;
+  password!: string;
 
   @IsNotEmpty({ message: 'User name is required' })
   @IsString({ message: 'Username must be a string' })
-  userName: string;
+  userName!: string;
 }

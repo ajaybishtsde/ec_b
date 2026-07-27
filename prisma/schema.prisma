@@ -11,20 +11,26 @@ enum Role {
   ADMIN
 }
 
+enum ConversationType {
+  PRIVATE
+  GROUP
+}
+
 model User {
   id           Int     @id @default(autoincrement())
   email        String  @unique
-  userName     String  @unique
+  userName     String  @unique @map("user_name")
   password     String
   role         Role    @default(USER)
-  refreshToken String?
+  refreshToken String? @map("refresh_token")
   isDeleted    Boolean @default(false)
 
-  createdAt                DateTime                  @default(now())
-  updatedAt                DateTime                  @updatedAt
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
   profile                  Profile?
-  messages                 Message[]
   conversationParticipants ConversationParticipant[]
+  messages                 Message[]
 
   @@index([email])
   @@index([userName])
@@ -36,50 +42,55 @@ model Profile {
   country String?
   about   String?
   avatar  String?
-  userId  Int     @unique
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  userId Int  @unique @map("user_id")
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("profiles")
 }
 
 model Conversation {
-  id      Int     @id @default(autoincrement())
-  title   String
-  isGroup Boolean @default(false)
-
-  createdAt                DateTime                  @default(now())
-  updatedAt                DateTime                  @updatedAt
-  messages                 Message[]
+  id                       Int                       @id @default(autoincrement())
+  type                     ConversationType          @default(PRIVATE)
+  name                     String?
+  createdAt                DateTime                  @default(now()) @map("created_at")
   conversationParticipants ConversationParticipant[]
-}
+  messages                 Message[]
 
-model Message {
-  id             Int          @id @default(autoincrement())
-  content        String
-  userId         Int
-  sender         User         @relation(fields: [userId], references: [id])
-  conversationId Int
-  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@map("messages")
+  @@map("conversation")
 }
 
 model ConversationParticipant {
-  id     Int  @id @default(autoincrement())
-  userId Int
-  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId         Int
+  conversationId Int      @map("conversation_id")
+  joinedAt       DateTime @default(now()) @map("joined_at")
 
-  joinedAt DateTime @default(now())
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@id([userId, conversationId])
+  @@map("conversation_participants")
+}
+
+model Message {
+  id      Int    @id() @default(autoincrement())
+  content String
 
   conversationId Int
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  senderId Int
+  sender   User @relation(fields: [senderId], references: [id])
 
-  @@unique([userId, conversationId])
-  @@map("conversation_participants")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime?
+
+  @@map("messages")
 }

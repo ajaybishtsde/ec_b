@@ -1,8 +1,8 @@
 import { Role } from '@prisma/client';
 
 export class RegisterUserResponse {
-  status: boolean;
-  user: {
+  status!: boolean;
+  user!: {
     id: number;
     email: string;
     userName: string | null;

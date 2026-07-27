@@ -9,23 +9,25 @@ export class ProfileService {
   constructor(private prismaService: PrismaService) {}
 
   async getProfile(userId: number): Promise<GetProfileResponse> {
+    console.log(userId);
     try {
-      const user = await this.prismaService.profile.findUnique({
+      const user = await this.prismaService.user.findUnique({
         where: {
-          userId,
+          id: userId,
         },
         select: {
-          about: true,
-          avatar: true,
-          country: true,
-          user: {
+          email: true,
+          userName: true,
+          profile: {
             select: {
-              email: true,
-              userName: true,
+              about: true,
+              avatar: true,
+              country: true,
             },
           },
         },
       });
+      console.log('>>>m>>>.', user);
       if (!user) throw new NotFoundException('User not found');
       return {
         success: true,
