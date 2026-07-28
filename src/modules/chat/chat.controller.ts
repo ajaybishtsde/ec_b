@@ -1,13 +1,21 @@
-import { Controller, Get, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, Patch, Post, UseGuards } from '@nestjs/common';
 import { ChatService } from './chat.service';
+import { CreateConversationDto } from './dto/create-conversation.dto';
+import { GetUser } from 'src/common/decorators/get-user.decorator';
+import { JwtAuthGuard } from 'src/common/gaurds/jwt.auth.gaurd';
+import { SendMessageDto } from './dto/send-message.dto';
 
 @Controller('chat')
+@UseGuards(JwtAuthGuard)
 export class ChatController {
   constructor(private readonly chatService: ChatService) {}
 
   @Post('conversations')
-  async createConversation() {
-    return await this.chatService.createConversation();
+  async createConversation(
+    @Body() dto: CreateConversationDto,
+    @GetUser('id') userId: number,
+  ) {
+    return await this.chatService.createConversation(userId, dto);
   }
 
   @Get('conversations')
@@ -21,8 +29,11 @@ export class ChatController {
   }
 
   @Post('messages')
-  async sendMessage() {
-    return await this.chatService.sendMessage();
+  async sendMessage(
+    @GetUser('id') userId: number,
+    @Body() dto: SendMessageDto,
+  ) {
+    return await this.chatService.sendMessage(userId, dto);
   }
 
   @Get('/conversations/:conversationId/messages')
